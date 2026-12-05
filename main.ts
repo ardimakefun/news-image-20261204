@@ -2,7 +2,7 @@
 // Pure Node 22 TypeScript (standard library only): 2x supersampled anti-aliased
 // vector & editorial illustration renderer + self-contained dual font engine
 // (Bézier proportional editorial font + crisp proportional bitmap font) +
-// deterministic adaptive-filter RGB PNG encoder.
+// deterministic 256-color indexed PNG encoder.
 //
 // Zero network, zero clock, zero randomness, zero external runtime files.
 // Local run: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
@@ -1041,7 +1041,7 @@ function drawMasthead(surf: Surface): void {
 
   // Crisp edition captions flanking date banner
   drawVectorText(surf, 'ONE DAY IN WORLD NEWS', 24, 82.5, 9.0, 0.145, PAL.ivory, { align: 'left', tracking: 0.9, alpha: 0.92 });
-  drawVectorText(surf, '12 STORIES • WORLDWIDE', OUT_W - 24, 82.5, 9.0, 0.145, PAL.ivory, { align: 'right', tracking: 0.9, alpha: 0.92 });
+  drawVectorText(surf, '16 STORIES • 6 CONTINENTS', OUT_W - 24, 82.5, 9.0, 0.145, PAL.ivory, { align: 'right', tracking: 0.9, alpha: 0.92, maxWidth: 245, label: 'banner-right' });
 
   // Giant Unmistakable Date Centerpiece (legible even at 300px wide!)
   const dateText = 'FRIDAY, 4 DECEMBER 2026';
@@ -1059,37 +1059,37 @@ function drawMasthead(surf: Surface): void {
 }
 
 // ============================================================================
-// 6. Lead Story 1: U.S. Economy — Payrolls Drop 6,000 (X=20..608, Y=114..446)
+// 6. Lead Story 1: U.S. Economy — Payrolls Drop 6,000 (X=20..608, Y=109..415)
 // ============================================================================
 
 function drawLeadEconomy(surf: Surface): void {
   const x = 20;
-  const y = 112;
+  const y = 109;
   const w = 588;
-  const h = 314;
+  const h = 306;
   drawCardShell(surf, x, y, w, h, PAL.crimson, 4);
 
   const ix = x + 16;
-  drawKickerPill(surf, ix, y + 11, '1 • NORTH AMERICA • ECONOMY', PAL.crimson);
-  drawVectorText(surf, 'BLS REPORT • NOV 2026', x + w - 16, y + 15.5, 8.8, 0.14, PAL.inkMuted, { align: 'right', tracking: 0.85 });
+  drawKickerPill(surf, ix, y + 10, '1 • NORTH AMERICA • ECONOMY', PAL.crimson);
+  drawVectorText(surf, 'BLS REPORT • NOV 2026', x + w - 16, y + 14.5, 8.8, 0.14, PAL.inkMuted, { align: 'right', tracking: 0.85 });
 
   // Bold 2-line hero headline
-  drawVectorText(surf, 'U.S. PAYROLLS DROP 6,000', ix, y + 35, 23.5, 0.152, PAL.ink, {
+  drawVectorText(surf, 'U.S. PAYROLLS DROP 6,000', ix, y + 33, 23.5, 0.152, PAL.ink, {
     tracking: 0.75,
     maxWidth: 556,
     label: 'lead1-h1',
   });
-  drawVectorText(surf, 'IN SHOCK NOVEMBER SLUMP', ix, y + 63, 23.5, 0.152, PAL.crimsonDark, {
+  drawVectorText(surf, 'IN SHOCK NOVEMBER SLUMP', ix, y + 61, 23.5, 0.152, PAL.crimsonDark, {
     tracking: 0.75,
     maxWidth: 556,
     label: 'lead1-h2',
   });
 
-  // ---- Left Panel: Editorial Bar Chart (X = 36..412, H = 162) ----
+  // ---- Left Panel: Editorial Bar Chart (X = 36..412, H = 160) ----
   const cx = ix;
-  const cy = y + 92;
+  const cy = y + 89;
   const cw = 376;
-  const ch = 162;
+  const ch = 160;
   surf.fillRect(cx, cy, cw, ch, PAL.cardAlt);
   surf.strokeRect(cx, cy, cw, ch, 1, PAL.rule);
 
@@ -1098,9 +1098,9 @@ function drawLeadEconomy(surf: Surface): void {
   // Chart plot area (generous top clearance for +144K label)
   const px0 = cx + 46;
   const px1 = cx + cw - 12;
-  const pyTop = cy + 36;
-  const pyZero = cy + 123; // zero axis
-  const pyBot = cy + 143;
+  const pyTop = cy + 35;
+  const pyZero = cy + 121; // zero axis
+  const pyBot = cy + 141;
   const scalePerK = (pyZero - pyTop) / 160; // +160K at top
 
   // Subtle horizontal gridlines
@@ -1161,53 +1161,53 @@ function drawLeadEconomy(surf: Surface): void {
   ];
   for (let i = 0; i < stats.length; i++) {
     const st = stats[i]!;
-    const ty = cy + i * 56;
-    const th = 50;
+    const ty = cy + i * 55;
+    const th = 49;
     surf.fillRect(sx, ty, sw, th, PAL.cardAlt);
     surf.strokeRect(sx, ty, sw, th, 1, PAL.rule);
     surf.fillRect(sx, ty, 4, th, st.col);
-    drawVectorText(surf, st.val, sx + 12, ty + 5.5, 18.2, 0.16, st.col, { tracking: 0.55 });
-    drawVectorText(surf, st.label, sx + 12, ty + 27.5, 8.2, 0.15, PAL.ink, { tracking: 0.7 });
-    drawBitmapText(surf, st.sub, sx + 12, ty + 39, 1.0, PAL.inkMuted, 'left');
+    drawVectorText(surf, st.val, sx + 12, ty + 5, 18.2, 0.16, st.col, { tracking: 0.55 });
+    drawVectorText(surf, st.label, sx + 12, ty + 27, 8.2, 0.15, PAL.ink, { tracking: 0.7 });
+    drawBitmapText(surf, st.sub, sx + 12, ty + 38.5, 1.0, PAL.inkMuted, 'left');
   }
 
-  // ---- Bottom 2-line Factual Deck (enlarged +21% for thumbnail legibility) ----
+  // ---- Bottom 2-line Factual Deck (same 14.2px size as v8) ----
   drawVectorText(
     surf,
     'Payrolls shed 6,000 vs 86-90K est.; prior 2 mos cut 78K.',
-    ix, y + 264, 14.2, 0.144, PAL.ink,
+    ix, y + 258, 14.2, 0.144, PAL.ink,
     { tracking: 0.48, maxWidth: 556, label: 'lead1-d1' },
   );
   drawVectorText(
     surf,
     'Wall Street dips; Treasuries rally ahead of Dec 9 Fed.',
-    ix, y + 288, 14.2, 0.144, PAL.inkBody,
+    ix, y + 281, 14.2, 0.144, PAL.inkBody,
     { tracking: 0.48, maxWidth: 556, label: 'lead1-d2' },
   );
 }
 
 // ============================================================================
-// 7. Lead Story 2: Strait of Hormuz F-16 Down & Rescue (X=622..1004, Y=114..446)
+// 7. Lead Story 2: Strait of Hormuz F-16 Down & Rescue (X=622..1004, Y=109..415)
 // ============================================================================
 
 function drawLeadHormuz(surf: Surface): void {
   const x = 622;
-  const y = 112;
+  const y = 109;
   const w = 382;
-  const h = 314;
+  const h = 306;
   drawCardShell(surf, x, y, w, h, PAL.amber, 4);
 
   const ix = x + 16;
   const iw = w - 32; // 350px
-  drawKickerPill(surf, ix, y + 11, '2 • MIDDLE EAST • PERSIAN GULF', PAL.amber);
+  drawKickerPill(surf, ix, y + 10, '2 • MIDDLE EAST • PERSIAN GULF', PAL.amber);
 
   // 2-line Bold Headline
-  drawVectorText(surf, 'U.S. F-16 DOWN NEAR', ix, y + 35, 20.5, 0.152, PAL.ink, {
+  drawVectorText(surf, 'U.S. F-16 DOWN NEAR', ix, y + 33, 20.5, 0.152, PAL.ink, {
     tracking: 0.7,
     maxWidth: iw,
     label: 'lead2-h1',
   });
-  drawVectorText(surf, 'HORMUZ; PILOT SAVED', ix, y + 61, 20.5, 0.152, PAL.amber, {
+  drawVectorText(surf, 'HORMUZ; PILOT SAVED', ix, y + 59, 20.5, 0.152, PAL.amber, {
     tracking: 0.7,
     maxWidth: iw,
     label: 'lead2-h2',
@@ -1215,9 +1215,9 @@ function drawLeadHormuz(surf: Surface): void {
 
   // ---- Bespoke Editorial Illustration: Dusk Rescue in Strait of Hormuz ----
   const ax = ix;
-  const ay = y + 88;
+  const ay = y + 85;
   const aw = iw; // 350
-  const ah = 148;
+  const ah = 146;
   surf.setClip(ax, ay, aw, ah);
 
   // Layered dusk sky
@@ -1324,7 +1324,7 @@ function drawLeadHormuz(surf: Surface): void {
 
   // Focal Element 3: Bolder, Larger U.S. Autonomous Rescue Drone Boat & High-Contrast Radar Arcs
   const bx = ax + 114;
-  const by = ay + 125;
+  const by = ay + 123;
   // Wide churning white foam wake & bow spray
   surf.fillPolygon([
     [ax + 8, by + 6], [bx - 4, by - 1], [bx - 4, by + 11], [ax + 8, by + 15],
@@ -1366,14 +1366,14 @@ function drawLeadHormuz(surf: Surface): void {
   surf.clearClip();
   surf.strokeRect(ax, ay, aw, ah, 1.2, PAL.ruleDark);
 
-  // ---- 3-line Factual Deck (enlarged +18% for thumbnail legibility) ----
-  drawVectorText(surf, 'USAF jet down near strait; pilot', ix, y + 245, 13.8, 0.144, PAL.ink, { tracking: 0.45, maxWidth: iw, label: 'lead2-d1' });
-  drawVectorText(surf, 'saved by U.S. drone boat. Cause', ix, y + 266, 13.8, 0.144, PAL.inkBody, { tracking: 0.45, maxWidth: iw, label: 'lead2-d2' });
-  drawVectorText(surf, 'probed; Iran mine claim disputed.', ix, y + 287, 13.8, 0.144, PAL.inkBody, { tracking: 0.45, maxWidth: iw, label: 'lead2-d3' });
+  // ---- 3-line Factual Deck (same 13.8px size as v8) ----
+  drawVectorText(surf, 'USAF jet down near strait; pilot', ix, y + 239, 13.8, 0.144, PAL.ink, { tracking: 0.45, maxWidth: iw, label: 'lead2-d1' });
+  drawVectorText(surf, 'saved by U.S. drone boat. Cause', ix, y + 260, 13.8, 0.144, PAL.inkBody, { tracking: 0.45, maxWidth: iw, label: 'lead2-d2' });
+  drawVectorText(surf, 'probed; Iran mine claim disputed.', ix, y + 281, 13.8, 0.144, PAL.inkBody, { tracking: 0.45, maxWidth: iw, label: 'lead2-d3' });
 }
 
 // ============================================================================
-// 8. 2x2 Illustrated Feature Cards (Y = 435..788)
+// 8. 2x2 Illustrated Feature Cards (Y = 421..747)
 // ============================================================================
 
 function drawFeatureFrame(
@@ -1391,11 +1391,11 @@ function drawFeatureFrame(
 ): void {
   drawCardShell(surf, x, y, w, h, accent, 3.5);
 
-  // Left artwork panel (158 x 148)
+  // Left artwork panel (158 x 138)
   const ax = x + 11;
-  const ay = y + 12;
+  const ay = y + 11;
   const aw = 158;
-  const ah = 148;
+  const ah = 138;
   surf.setClip(ax, ay, aw, ah);
   drawArt(ax, ay, aw, ah);
   surf.clearClip();
@@ -1404,16 +1404,16 @@ function drawFeatureFrame(
   // Right editorial text block
   const tx = x + 183;
   const tw = w - 196; // 289px
-  drawKickerPill(surf, tx, y + 11, kicker, accent);
-  drawVectorText(surf, h1, tx, y + 35, 18.2, 0.152, PAL.ink, { tracking: 0.65, maxWidth: tw, label: kicker + '-h1' });
-  drawVectorText(surf, h2, tx, y + 59, 18.2, 0.152, accent, { tracking: 0.65, maxWidth: tw, label: kicker + '-h2' });
+  drawKickerPill(surf, tx, y + 9, kicker, accent);
+  drawVectorText(surf, h1, tx, y + 32, 18.2, 0.152, PAL.ink, { tracking: 0.65, maxWidth: tw, label: kicker + '-h1' });
+  drawVectorText(surf, h2, tx, y + 55, 18.2, 0.152, accent, { tracking: 0.65, maxWidth: tw, label: kicker + '-h2' });
 
   // Subtle hairline divider
-  surf.fillRect(tx, y + 84, tw, 1, PAL.rule);
+  surf.fillRect(tx, y + 79, tw, 1, PAL.rule);
 
-  // 3-line enlarged factual summary (+20% size for crisp thumbnail readability)
+  // 3-line enlarged factual summary (same 14.0px size as v8)
   for (let i = 0; i < deck.length; i++) {
-    drawVectorText(surf, deck[i]!, tx, y + 93 + i * 22.5, 14.0, 0.144, i === 0 ? PAL.ink : PAL.inkBody, {
+    drawVectorText(surf, deck[i]!, tx, y + 87 + i * 21.5, 14.0, 0.144, i === 0 ? PAL.ink : PAL.inkBody, {
       tracking: 0.44,
       maxWidth: tw,
       label: `${kicker}-d${i + 1}`,
@@ -1424,7 +1424,7 @@ function drawFeatureFrame(
 // Card 3: Kyiv Official Day of Mourning
 function drawCardKyiv(surf: Surface): void {
   drawFeatureFrame(
-    surf, 20, 435, 485, 172, PAL.slateBlue,
+    surf, 20, 421, 485, 160, PAL.slateBlue,
     '3 • EUROPE • UKRAINE',
     'KYIV MOURNS AFTER',
     'DEADLY AIR STRIKES',
@@ -1436,37 +1436,37 @@ function drawCardKyiv(surf: Surface): void {
     (ax, ay, aw, ah) => {
       // Solemn dusk twilight sky
       surf.fillGradientV(ax, ay, aw, ah, { r: 17, g: 28, b: 48 }, { r: 54, g: 74, b: 106 });
-      surf.fillCircle(ax + 20, ay + 15, 1.1, PAL.ivory, 0.55);
-      surf.fillCircle(ax + 72, ay + 11, 1.1, PAL.ivory, 0.5);
-      surf.fillCircle(ax + 140, ay + 16, 1.2, PAL.ivory, 0.55);
+      surf.fillCircle(ax + 20, ay + 12, 1.1, PAL.ivory, 0.55);
+      surf.fillCircle(ax + 72, ay + 9, 1.1, PAL.ivory, 0.5);
+      surf.fillCircle(ax + 140, ay + 13, 1.2, PAL.ivory, 0.55);
 
       // Enlarged Iconic Kyiv St. Sophia Cathedral & Hillside Skyline (readable from art alone!)
       const sx = ax + 76; // cathedral center
       // Distant Kyiv hillside roofs on far left & right
       surf.fillPolygon([
-        [ax, ay + ah], [ax, ay + 114], [ax + 26, ay + 106], [ax + 38, ay + 112],
-        [ax + aw, ay + 112], [ax + aw, ay + ah],
+        [ax, ay + ah], [ax, ay + 108], [ax + 26, ay + 100], [ax + 38, ay + 106],
+        [ax + aw, ay + 106], [ax + aw, ay + ah],
       ], { r: 22, g: 31, b: 48 });
 
       // St. Sophia Cathedral whitewashed Baroque body
-      surf.fillRect(sx - 44, ay + 98, 88, 50, { r: 122, g: 136, b: 158 });
-      surf.fillRect(sx - 28, ay + 82, 56, 66, { r: 146, g: 160, b: 180 });
+      surf.fillRect(sx - 44, ay + 92, 88, 46, { r: 122, g: 136, b: 158 });
+      surf.fillRect(sx - 28, ay + 76, 56, 62, { r: 146, g: 160, b: 180 });
       // Warm golden candlelit glow on right cathedral facade
-      surf.fillRect(sx + 6, ay + 82, 22, 66, { r: 214, g: 188, b: 146 }, 0.35);
-      surf.fillRect(sx + 26, ay + 98, 18, 50, { r: 214, g: 188, b: 146 }, 0.32);
+      surf.fillRect(sx + 6, ay + 76, 22, 62, { r: 214, g: 188, b: 146 }, 0.35);
+      surf.fillRect(sx + 26, ay + 92, 18, 46, { r: 214, g: 188, b: 146 }, 0.32);
       // Curved Baroque pediment gables & dark roof bands
       surf.fillPolygon([
-        [sx - 30, ay + 84], [sx, ay + 72], [sx + 30, ay + 84],
+        [sx - 30, ay + 78], [sx, ay + 66], [sx + 30, ay + 78],
       ], { r: 34, g: 58, b: 74 });
-      surf.fillRect(sx - 46, ay + 97, 92, 4, { r: 34, g: 58, b: 74 });
+      surf.fillRect(sx - 46, ay + 91, 92, 4, { r: 34, g: 58, b: 74 });
       // Glowing arched church windows
       for (const wx of [sx - 16, sx, sx + 16]) {
-        surf.fillRect(wx - 3.5, ay + 102, 7, 15, PAL.goldBright, 0.85);
-        surf.fillCircle(wx, ay + 102, 3.5, PAL.goldBright, 0.85);
+        surf.fillRect(wx - 3.5, ay + 96, 7, 15, PAL.goldBright, 0.85);
+        surf.fillCircle(wx, ay + 96, 3.5, PAL.goldBright, 0.85);
       }
       for (const wx of [sx - 36, sx + 36]) {
-        surf.fillRect(wx - 3, ay + 116, 6, 12, PAL.gold, 0.72);
-        surf.fillCircle(wx, ay + 116, 3, PAL.gold, 0.72);
+        surf.fillRect(wx - 3, ay + 110, 6, 12, PAL.gold, 0.72);
+        surf.fillCircle(wx, ay + 110, 3, PAL.gold, 0.72);
       }
 
       // Monumental Multi-Domed Golden Onion Domes of St. Sophia (5 domes + Orthodox crosses!)
@@ -1476,47 +1476,47 @@ function drawCardKyiv(surf: Surface): void {
         surf.fillEllipse(dx, dy, rx, ry, PAL.gold);
         surf.fillPolygon([[dx, dy - ry - 7], [dx - rx * 0.48, dy - ry * 0.3], [dx + rx * 0.48, dy - ry * 0.3]], PAL.gold);
         surf.fillEllipse(dx + rx * 0.25, dy - ry * 0.08, rx * 0.38, ry * 0.74, PAL.goldBright, 0.68);
-        const topY = dy - ry - 15;
+        const topY = dy - ry - 14;
         surf.drawSegment(dx, topY, dx, dy - ry - 5, 1.3, PAL.goldBright);
         surf.drawSegment(dx - 3.5, topY + 3.5, dx + 3.5, topY + 3.5, 1.2, PAL.goldBright);
       };
-      drawGoldDome(sx - 34, ay + 78, 9.5, 10.5, 14);
-      drawGoldDome(sx + 34, ay + 78, 9.5, 10.5, 14);
-      drawGoldDome(sx - 17, ay + 66, 10.5, 11.5, 13);
-      drawGoldDome(sx + 17, ay + 66, 10.5, 11.5, 13);
-      drawGoldDome(sx, ay + 52, 15.5, 16.5, 16);
+      drawGoldDome(sx - 34, ay + 73, 9.5, 10.0, 13);
+      drawGoldDome(sx + 34, ay + 73, 9.5, 10.0, 13);
+      drawGoldDome(sx - 17, ay + 61, 10.5, 11.0, 12);
+      drawGoldDome(sx + 17, ay + 61, 10.5, 11.0, 12);
+      drawGoldDome(sx, ay + 47, 15.5, 16.0, 15);
 
       // Flagpole on left with Ukrainian flag lowered unmistakably to HALF-MAST
       const fx = ax + 17;
-      surf.drawSegment(fx, ay + 12, fx, ay + 126, 2.4, { r: 212, g: 218, b: 226 });
-      surf.fillCircle(fx, ay + 11, 3.2, PAL.goldBright);
+      surf.drawSegment(fx, ay + 10, fx, ay + 118, 2.4, { r: 212, g: 218, b: 226 });
+      surf.fillCircle(fx, ay + 9, 3.2, PAL.goldBright);
       surf.fillPolygon([
-        [fx + 1.5, ay + 46], [fx + 21, ay + 49], [fx + 43, ay + 47], [fx + 41, ay + 58], [fx + 20, ay + 60], [fx + 1.5, ay + 58],
+        [fx + 1.5, ay + 41], [fx + 21, ay + 44], [fx + 43, ay + 42], [fx + 41, ay + 53], [fx + 20, ay + 55], [fx + 1.5, ay + 53],
       ], { r: 28, g: 112, b: 204 }); // Ukraine blue
       surf.fillPolygon([
-        [fx + 1.5, ay + 58], [fx + 20, ay + 60], [fx + 41, ay + 58], [fx + 39, ay + 69], [fx + 19, ay + 71], [fx + 1.5, ay + 69],
+        [fx + 1.5, ay + 53], [fx + 20, ay + 55], [fx + 41, ay + 53], [fx + 39, ay + 64], [fx + 19, ay + 66], [fx + 1.5, ay + 64],
       ], { r: 248, g: 208, b: 54 }); // Ukraine yellow
       surf.fillPolygon([
-        [fx + 16, ay + 48], [fx + 25, ay + 49], [fx + 23, ay + 70], [fx + 14, ay + 70],
+        [fx + 16, ay + 43], [fx + 25, ay + 44], [fx + 23, ay + 65], [fx + 14, ay + 65],
       ], { r: 18, g: 28, b: 48 }, 0.14);
 
       // Foreground warm glowing memorial candle (right foreground)
       const cx = ax + 131;
-      const flameY = ay + 74;
-      surf.fillRadialGlow(cx, flameY, 42, { r: 252, g: 178, b: 64 }, 0.58);
-      surf.fillRadialGlow(cx, flameY, 19, { r: 255, g: 226, b: 128 }, 0.78);
-      surf.fillRect(cx - 11, ay + 88, 22, 60, { r: 246, g: 238, b: 220 });
-      surf.fillRect(cx + 3, ay + 88, 8, 60, { r: 214, g: 202, b: 180 });
-      surf.fillRect(cx - 11, ay + 88, 22, 12, { r: 252, g: 218, b: 146 }, 0.35);
-      surf.fillEllipse(cx - 6, ay + 95, 2.0, 4.8, PAL.ivory);
-      surf.fillEllipse(cx, ay + 88, 11, 3.0, PAL.ivory);
-      surf.drawSegment(cx, ay + 88, cx, ay + 81, 1.4, PAL.ink);
+      const flameY = ay + 68;
+      surf.fillRadialGlow(cx, flameY, 40, { r: 252, g: 178, b: 64 }, 0.58);
+      surf.fillRadialGlow(cx, flameY, 18, { r: 255, g: 226, b: 128 }, 0.78);
+      surf.fillRect(cx - 11, ay + 82, 22, 56, { r: 246, g: 238, b: 220 });
+      surf.fillRect(cx + 3, ay + 82, 8, 56, { r: 214, g: 202, b: 180 });
+      surf.fillRect(cx - 11, ay + 82, 22, 12, { r: 252, g: 218, b: 146 }, 0.35);
+      surf.fillEllipse(cx - 6, ay + 89, 2.0, 4.8, PAL.ivory);
+      surf.fillEllipse(cx, ay + 82, 11, 3.0, PAL.ivory);
+      surf.drawSegment(cx, ay + 82, cx, ay + 75, 1.4, PAL.ink);
       surf.fillPolygon([
-        [cx, ay + 57], [cx + 7.2, ay + 72], [cx + 5.2, ay + 80], [cx, ay + 83],
-        [cx - 5.2, ay + 80], [cx - 7.2, ay + 72],
+        [cx, ay + 51], [cx + 7.2, ay + 66], [cx + 5.2, ay + 74], [cx, ay + 77],
+        [cx - 5.2, ay + 74], [cx - 7.2, ay + 66],
       ], { r: 238, g: 122, b: 32 });
       surf.fillPolygon([
-        [cx, ay + 65], [cx + 3.8, ay + 74], [cx, ay + 80], [cx - 3.8, ay + 74],
+        [cx, ay + 59], [cx + 3.8, ay + 68], [cx, ay + 74], [cx - 3.8, ay + 68],
       ], { r: 255, g: 245, b: 188 });
     },
   );
@@ -1525,7 +1525,7 @@ function drawCardKyiv(surf: Surface): void {
 // Card 4: Gaza International Stabilization Force (30-60 Days)
 function drawCardGaza(surf: Surface): void {
   drawFeatureFrame(
-    surf, 519, 435, 485, 172, PAL.teal,
+    surf, 519, 421, 485, 160, PAL.teal,
     '4 • MIDDLE EAST • GAZA',
     'GAZA FORCE COULD',
     'ENTER IN 30 TO 60 DAYS',
@@ -1538,34 +1538,34 @@ function drawCardGaza(surf: Surface): void {
       // High-contrast Eastern Mediterranean map backdrop (deep sea left, warm sand Levant/Sinai right)
       surf.fillGradientV(ax, ay, aw, ah, { r: 224, g: 202, b: 162 }, { r: 202, g: 176, b: 134 });
       surf.fillPolygon([
-        [ax, ay], [ax + 94, ay], [ax + 76, ay + 44], [ax + 56, ay + 82],
-        [ax + 34, ay + 114], [ax, ay + 120],
+        [ax, ay], [ax + 94, ay], [ax + 76, ay + 40], [ax + 56, ay + 76],
+        [ax + 34, ay + 106], [ax, ay + 112],
       ], { r: 20, g: 72, b: 108 });
       surf.fillPolygon([
-        [ax + 84, ay], [ax + 94, ay], [ax + 76, ay + 44], [ax + 56, ay + 82],
-        [ax + 34, ay + 114], [ax + 24, ay + 114], [ax + 46, ay + 78], [ax + 66, ay + 40],
+        [ax + 84, ay], [ax + 94, ay], [ax + 76, ay + 40], [ax + 56, ay + 76],
+        [ax + 34, ay + 106], [ax + 24, ay + 106], [ax + 46, ay + 72], [ax + 66, ay + 36],
       ], { r: 44, g: 118, b: 148 }, 0.72);
-      surf.drawQuadBezier(ax + 94, ay, ax + 66, ay + 64, ax + 34, ay + 114, 2.0, { r: 16, g: 52, b: 74 });
+      surf.drawQuadBezier(ax + 94, ay, ax + 66, ay + 59, ax + 34, ay + 106, 2.0, { r: 16, g: 52, b: 74 });
       surf.fillPolygon([
-        [ax + 70, ay + 48], [ax + 82, ay + 53], [ax + 64, ay + 88], [ax + 51, ay + 82],
+        [ax + 70, ay + 44], [ax + 82, ay + 49], [ax + 64, ay + 82], [ax + 51, ay + 76],
       ], { r: 196, g: 146, b: 56 }, 0.78);
-      surf.drawSegment(ax + 70, ay + 48, ax + 82, ay + 53, 1.3, PAL.navy, 0.8);
-      surf.drawSegment(ax + 82, ay + 53, ax + 64, ay + 88, 1.3, PAL.navy, 0.8);
-      surf.drawSegment(ax + 64, ay + 88, ax + 51, ay + 82, 1.3, PAL.navy, 0.8);
-      surf.drawDashedLine(ax + 51, ay + 82, ax + 82, ay + 112, 1.3, 4, 3, { r: 112, g: 88, b: 58 }, 0.85);
+      surf.drawSegment(ax + 70, ay + 44, ax + 82, ay + 49, 1.3, PAL.navy, 0.8);
+      surf.drawSegment(ax + 82, ay + 49, ax + 64, ay + 82, 1.3, PAL.navy, 0.8);
+      surf.drawSegment(ax + 64, ay + 82, ax + 51, ay + 76, 1.3, PAL.navy, 0.8);
+      surf.drawDashedLine(ax + 51, ay + 76, ax + 82, ay + 104, 1.3, 4, 3, { r: 112, g: 88, b: 58 }, 0.85);
       for (let gx = ax + 32; gx < ax + aw; gx += 40) {
-        surf.fillRect(gx, ay, 0.8, ah - 36, { r: 255, g: 255, b: 255 }, 0.16);
+        surf.fillRect(gx, ay, 0.8, ah - 34, { r: 255, g: 255, b: 255 }, 0.16);
       }
-      for (let gy = ay + 30; gy < ay + ah - 36; gy += 38) {
+      for (let gy = ay + 28; gy < ay + ah - 34; gy += 36) {
         surf.fillRect(ax, gy, aw, 0.8, { r: 255, g: 255, b: 255 }, 0.16);
       }
-      drawBitmapText(surf, 'MED. SEA', ax + 8, ay + 7, 1.0, PAL.ivory, 'left', 0.88);
+      drawBitmapText(surf, 'MED. SEA', ax + 8, ay + 6, 1.0, PAL.ivory, 'left', 0.88);
 
       // Enlarged, Bold Olive Wreath (high-contrast bright sage on sea side, rich emerald on land side)
       const cx = ax + aw / 2 + 2;
-      const cy = ay + 56;
-      surf.drawQuadBezier(cx - 10, cy + 46, cx - 62, cy + 30, cx - 51, cy - 32, 2.7, { r: 162, g: 214, b: 178 });
-      surf.drawQuadBezier(cx + 10, cy + 46, cx + 62, cy + 30, cx + 51, cy - 32, 2.7, { r: 18, g: 82, b: 68 });
+      const cy = ay + 51;
+      surf.drawQuadBezier(cx - 10, cy + 45, cx - 62, cy + 29, cx - 51, cy - 31, 2.7, { r: 162, g: 214, b: 178 });
+      surf.drawQuadBezier(cx + 10, cy + 45, cx + 62, cy + 29, cx + 51, cy - 31, 2.7, { r: 18, g: 82, b: 68 });
       const leftLeaves: ReadonlyArray<readonly [number, number, number, number]> = [
         [-47, 23, -64, 14], [-53, 4, -69, -5], [-50, -15, -64, -26],
         [-36, 34, -33, 18], [-43, 15, -33, 1], [-40, -7, -30, -19],
@@ -1583,18 +1583,18 @@ function drawCardGaza(surf: Surface): void {
         surf.drawSegment(cx - lx, cy + ly, cx - tx, cy + ty, 0.85, { r: 16, g: 72, b: 56 }, 0.82);
       }
 
-      // Enlarged High-Contrast Navy & Gold Diplomatic Timeframe Seal (r = 40!)
-      surf.fillCircle(cx + 2, cy + 3, 40, PAL.ink, 0.30);
-      surf.fillCircle(cx, cy, 40, PAL.navy);
-      surf.strokeCircle(cx, cy, 40, 2.6, PAL.gold);
-      surf.strokeCircle(cx, cy, 34.8, 1.0, PAL.goldBright, 0.65);
+      // Enlarged High-Contrast Navy & Gold Diplomatic Timeframe Seal (r = 39)
+      surf.fillCircle(cx + 2, cy + 3, 39, PAL.ink, 0.30);
+      surf.fillCircle(cx, cy, 39, PAL.navy);
+      surf.strokeCircle(cx, cy, 39, 2.6, PAL.gold);
+      surf.strokeCircle(cx, cy, 34, 1.0, PAL.goldBright, 0.65);
       drawVectorText(surf, '30-60', cx, cy - 18.5, 19.5, 0.165, PAL.white, { align: 'center', tracking: 0.35 });
       drawVectorText(surf, 'DAYS', cx, cy + 7, 13.0, 0.155, PAL.goldBright, { align: 'center', tracking: 1.35 });
 
       // High-Contrast Deep Navy Milestone Bar at Bottom
-      const ty = ay + 125;
-      surf.fillRect(ax, ay + 112, aw, 36, PAL.navy);
-      surf.fillRect(ax, ay + 112, aw, 1.5, PAL.gold, 0.8);
+      const ty = ay + 117;
+      surf.fillRect(ax, ay + 104, aw, 34, PAL.navy);
+      surf.fillRect(ax, ay + 104, aw, 1.5, PAL.gold, 0.8);
       surf.drawSegment(ax + 26, ty, ax + aw - 26, ty, 2.2, PAL.goldBright, 0.85);
       const steps: ReadonlyArray<readonly [number, string]> = [
         [ax + 26, 'OK'],
@@ -1614,7 +1614,7 @@ function drawCardGaza(surf: Surface): void {
 // Card 5: Indonesia Papua Riots Toll Hits 62 Dead
 function drawCardPapua(surf: Surface): void {
   drawFeatureFrame(
-    surf, 20, 616, 485, 172, PAL.crimson,
+    surf, 20, 587, 485, 160, PAL.crimson,
     '5 • ASIA-PACIFIC • INDONESIA',
     'PAPUA RIOTS TOLL',
     'CLIMBS TO 62 DEAD',
@@ -1635,10 +1635,10 @@ function drawCardPapua(surf: Surface): void {
 
       // Stylized map silhouette of western New Guinea (Indonesian Papua)
       const papuaPoly: ReadonlyArray<readonly [number, number]> = [
-        [ax + 12, ay + 42], [ax + 26, ay + 29], [ax + 44, ay + 33], [ax + 48, ay + 48],
-        [ax + 64, ay + 52], [ax + 80, ay + 39], [ax + 112, ay + 37], [ax + 145, ay + 48],
-        [ax + 147, ay + 108], [ax + 120, ay + 104], [ax + 96, ay + 89], [ax + 68, ay + 79],
-        [ax + 45, ay + 68], [ax + 24, ay + 62],
+        [ax + 12, ay + 36], [ax + 26, ay + 24], [ax + 44, ay + 28], [ax + 48, ay + 42],
+        [ax + 64, ay + 46], [ax + 80, ay + 33], [ax + 112, ay + 31], [ax + 145, ay + 42],
+        [ax + 147, ay + 101], [ax + 120, ay + 97], [ax + 96, ay + 83], [ax + 68, ay + 73],
+        [ax + 45, ay + 62], [ax + 24, ay + 56],
       ];
       surf.fillPolygon(papuaPoly.map(([px, py]) => [px + 2, py + 3] as const), { r: 120, g: 144, b: 158 }, 0.45);
       surf.fillPolygon(papuaPoly, { r: 222, g: 202, b: 164 });
@@ -1647,19 +1647,19 @@ function drawCardPapua(surf: Surface): void {
         const [x2, y2] = papuaPoly[(i + 1) % papuaPoly.length]!;
         surf.drawSegment(x1, y1, x2, y2, 1.3, { r: 138, g: 118, b: 84 });
       }
-      surf.drawDashedLine(ax + 146, ay + 48, ax + 147, ay + 108, 1.2, 4, 3, PAL.inkMuted);
+      surf.drawDashedLine(ax + 146, ay + 42, ax + 147, ay + 101, 1.2, 4, 3, PAL.inkMuted);
 
-      for (const [mx, my] of [[84, 56], [94, 58], [104, 57], [90, 68]] as const) {
+      for (const [mx, my] of [[84, 50], [94, 52], [104, 51], [90, 62]] as const) {
         surf.drawSegment(ax + mx - 4, ay + my + 2, ax + mx, ay + my - 2, 0.9, { r: 158, g: 136, b: 98 }, 0.6);
         surf.drawSegment(ax + mx, ay + my - 2, ax + mx + 4, ay + my + 2, 0.9, { r: 158, g: 136, b: 98 }, 0.6);
       }
 
-      drawBitmapText(surf, 'PAPUA, INDONESIA', ax + 9, ay + 8, 1.0, PAL.navy, 'left');
+      drawBitmapText(surf, 'PAPUA, INDONESIA', ax + 9, ay + 6, 1.0, PAL.navy, 'left');
 
       const sites: ReadonlyArray<{ x: number; y: number; r: number; lbl: string; lx: number; ly: number; halo: RGB }> = [
-        { x: ax + 115, y: ay + 67, r: 12, lbl: 'WAMENA', lx: ax + 120, ly: ay + 88, halo: { r: 222, g: 202, b: 164 } },
-        { x: ax + 133, y: ay + 47, r: 8, lbl: 'JAYAPURA', lx: ax + 109, ly: ay + 23, halo: { r: 204, g: 222, b: 230 } },
-        { x: ax + 76, y: ay + 65, r: 7.5, lbl: 'PANIAI', lx: ax + 46, ly: ay + 84, halo: { r: 194, g: 215, b: 225 } },
+        { x: ax + 115, y: ay + 61, r: 11.5, lbl: 'WAMENA', lx: ax + 120, ly: ay + 81, halo: { r: 222, g: 202, b: 164 } },
+        { x: ax + 133, y: ay + 41, r: 7.5, lbl: 'JAYAPURA', lx: ax + 111, ly: ay + 19, halo: { r: 204, g: 222, b: 230 } },
+        { x: ax + 76, y: ay + 59, r: 7.5, lbl: 'PANIAI', lx: ax + 46, ly: ay + 77, halo: { r: 194, g: 215, b: 225 } },
       ];
       for (const s of sites) {
         surf.fillCircle(s.x, s.y, s.r, PAL.crimsonBright, 0.24);
@@ -1671,10 +1671,10 @@ function drawCardPapua(surf: Surface): void {
         drawBitmapText(surf, s.lbl, s.lx, s.ly, 1.0, PAL.ink, 'center');
       }
 
-      surf.fillRect(ax, ay + ah - 32, aw, 32, PAL.crimsonDark);
-      drawVectorText(surf, '62 DEAD', ax + 9, ay + ah - 23.5, 13.5, 0.16, PAL.white, { tracking: 0.5 });
-      surf.fillRect(ax + 84, ay + ah - 26, 1, 19, PAL.goldBright, 0.65);
-      drawBitmapText(surf, '11,000+ FLED', ax + aw - 7, ay + ah - 19.5, 1.0, PAL.goldBright, 'right');
+      surf.fillRect(ax, ay + ah - 30, aw, 30, PAL.crimsonDark);
+      drawVectorText(surf, '62 DEAD', ax + 9, ay + ah - 22, 13.5, 0.16, PAL.white, { tracking: 0.5 });
+      surf.fillRect(ax + 84, ay + ah - 24, 1, 18, PAL.goldBright, 0.65);
+      drawBitmapText(surf, '11,000+ FLED', ax + aw - 7, ay + ah - 18.5, 1.0, PAL.goldBright, 'right');
     },
   );
 }
@@ -1682,7 +1682,7 @@ function drawCardPapua(surf: Surface): void {
 // Card 6: Russia Shiveluch Volcano Erupts (10 km Ash Plume)
 function drawCardShiveluch(surf: Surface): void {
   drawFeatureFrame(
-    surf, 519, 616, 485, 172, PAL.rust,
+    surf, 519, 587, 485, 160, PAL.rust,
     '6 • EURASIA • EARTH SCIENCE',
     'SHIVELUCH ERUPTS',
     '10 KM ASH PLUME',
@@ -1695,75 +1695,75 @@ function drawCardShiveluch(surf: Surface): void {
       surf.fillGradientV(ax, ay, aw, ah, { r: 30, g: 52, b: 84 }, { r: 176, g: 198, b: 220 });
 
       const vx = ax + 64;
-      const craterY = ay + 98;
+      const craterY = ay + 91;
 
       surf.fillPolygon([
-        [vx + 20, ay + 15], [ax + aw, ay + 18], [ax + aw, ay + 30], [vx + 26, ay + 35],
+        [vx + 20, ay + 12], [ax + aw, ay + 15], [ax + aw, ay + 27], [vx + 26, ay + 31],
       ], { r: 176, g: 186, b: 198 }, 0.78);
       surf.fillPolygon([
-        [vx + 22, ay + 23], [ax + aw, ay + 25], [ax + aw, ay + 33], [vx + 24, ay + 37],
+        [vx + 22, ay + 20], [ax + aw, ay + 22], [ax + aw, ay + 30], [vx + 24, ay + 33],
       ], { r: 78, g: 86, b: 100 }, 0.72);
 
       surf.fillPolygon([
-        [vx - 6, craterY - 2], [vx - 11, ay + 73], [vx - 17, ay + 46],
-        [vx - 33, ay + 27], [vx - 14, ay + 15], [vx + 24, ay + 14],
-        [vx + 48, ay + 19], [vx + 42, ay + 32], [vx + 24, ay + 37],
-        [vx + 19, ay + 61], [vx + 13, ay + 80], [vx + 9, craterY - 2],
+        [vx - 6, craterY - 2], [vx - 11, ay + 68], [vx - 17, ay + 42],
+        [vx - 33, ay + 24], [vx - 14, ay + 12], [vx + 24, ay + 11],
+        [vx + 48, ay + 16], [vx + 42, ay + 29], [vx + 24, ay + 33],
+        [vx + 19, ay + 56], [vx + 13, ay + 74], [vx + 9, craterY - 2],
       ], { r: 224, g: 230, b: 238 });
       const rimCrests: ReadonlyArray<readonly [number, number, number]> = [
-        [vx + 6, ay + 19, 14.5], [vx + 25, ay + 22, 13], [vx + 37, ay + 25, 9.5],
-        [vx + 15, ay + 44, 11.5], [vx + 11, ay + 64, 9],
+        [vx + 6, ay + 16, 14], [vx + 25, ay + 19, 12.5], [vx + 37, ay + 22, 9],
+        [vx + 15, ay + 40, 11], [vx + 11, ay + 59, 8.5],
       ];
       for (const [rx, ry, rr] of rimCrests) {
         surf.fillCircle(rx, ry, rr, { r: 234, g: 239, b: 244 }, 0.90);
       }
 
       surf.fillPolygon([
-        [vx - 9, craterY - 1], [vx - 13, ay + 74], [vx - 21, ay + 49],
-        [vx - 35, ay + 29], [vx - 24, ay + 17], [vx + 12, ay + 17],
-        [vx + 37, ay + 23], [vx + 33, ay + 33], [vx + 18, ay + 38],
-        [vx + 14, ay + 61], [vx + 9, ay + 80], [vx + 6, craterY - 1],
+        [vx - 9, craterY - 1], [vx - 13, ay + 69], [vx - 21, ay + 45],
+        [vx - 35, ay + 26], [vx - 24, ay + 14], [vx + 12, ay + 14],
+        [vx + 37, ay + 20], [vx + 33, ay + 30], [vx + 18, ay + 34],
+        [vx + 14, ay + 56], [vx + 9, ay + 74], [vx + 6, craterY - 1],
       ], { r: 84, g: 92, b: 106 });
 
       const midFolds: ReadonlyArray<readonly [number, number, number, RGB]> = [
-        [vx - 28, ay + 26, 10.5, { r: 78, g: 86, b: 100 }],
-        [vx - 18, ay + 24, 13.5, { r: 72, g: 80, b: 94 }],
-        [vx - 4, ay + 22, 15.5, { r: 96, g: 104, b: 118 }],
-        [vx + 17, ay + 24, 13.5, { r: 122, g: 130, b: 142 }],
-        [vx - 8, ay + 44, 12.5, { r: 68, g: 75, b: 88 }],
-        [vx + 6, ay + 46, 11.5, { r: 112, g: 120, b: 132 }],
-        [vx - 4, ay + 64, 9.5, { r: 62, g: 68, b: 80 }],
-        [vx + 4, ay + 68, 9, { r: 102, g: 108, b: 120 }],
+        [vx - 28, ay + 23, 10, { r: 78, g: 86, b: 100 }],
+        [vx - 18, ay + 21, 13, { r: 72, g: 80, b: 94 }],
+        [vx - 4, ay + 19, 15, { r: 96, g: 104, b: 118 }],
+        [vx + 17, ay + 21, 13, { r: 122, g: 130, b: 142 }],
+        [vx - 8, ay + 40, 12, { r: 68, g: 75, b: 88 }],
+        [vx + 6, ay + 42, 11, { r: 112, g: 120, b: 132 }],
+        [vx - 4, ay + 59, 9, { r: 62, g: 68, b: 80 }],
+        [vx + 4, ay + 63, 8.5, { r: 102, g: 108, b: 120 }],
       ];
       for (const [fx, fy, fr, fc] of midFolds) {
         surf.fillCircle(fx, fy, fr, fc, 0.95);
       }
       surf.fillPolygon([
-        [vx - 36, ay + 33], [vx - 12, ay + 37], [vx - 6, ay + 61],
-        [vx - 9, craterY - 2], [vx + 1, craterY - 2], [vx + 2, ay + 59],
-        [vx + 25, ay + 36], [vx + 37, ay + 31], [vx + 4, ay + 31],
+        [vx - 36, ay + 30], [vx - 12, ay + 34], [vx - 6, ay + 56],
+        [vx - 9, craterY - 2], [vx + 1, craterY - 2], [vx + 2, ay + 54],
+        [vx + 25, ay + 33], [vx + 37, ay + 28], [vx + 4, ay + 28],
       ], { r: 44, g: 50, b: 62 }, 0.72);
 
-      surf.drawQuadBezier(vx - 16, ay + 15, vx + 8, ay + 11, vx + 35, ay + 18, 2.0, PAL.white, 0.78);
-      surf.drawQuadBezier(vx + 19, ay + 38, vx + 21, ay + 51, vx + 13, ay + 73, 1.8, { r: 234, g: 240, b: 246 }, 0.72);
+      surf.drawQuadBezier(vx - 16, ay + 12, vx + 8, ay + 8, vx + 35, ay + 15, 2.0, PAL.white, 0.78);
+      surf.drawQuadBezier(vx + 19, ay + 34, vx + 21, ay + 47, vx + 13, ay + 68, 1.8, { r: 234, g: 240, b: 246 }, 0.72);
 
-      surf.fillRadialGlow(vx, craterY - 4, 25, { r: 244, g: 104, b: 38 }, 0.80);
-      for (const [ex, ey] of [[-10, -15], [8, -19], [-4, -25], [12, -11], [-1, -17]] as const) {
+      surf.fillRadialGlow(vx, craterY - 4, 24, { r: 244, g: 104, b: 38 }, 0.80);
+      for (const [ex, ey] of [[-10, -14], [8, -18], [-4, -23], [12, -10], [-1, -16]] as const) {
         surf.fillCircle(vx + ex, craterY + ey, 1.4, { r: 255, g: 214, b: 112 }, 0.94);
       }
 
       surf.fillPolygon([
-        [ax, ay + ah], [ax, ay + 122], [ax + 34, ay + 112], [ax + aw, ay + 120], [ax + aw, ay + ah],
+        [ax, ay + ah], [ax, ay + 114], [ax + 34, ay + 105], [ax + aw, ay + 112], [ax + aw, ay + ah],
       ], { r: 84, g: 102, b: 126 });
 
       surf.fillPolygon([
         [ax - 4, ay + ah], [vx - 11, craterY], [vx + 11, craterY], [ax + 140, ay + ah],
       ], { r: 38, g: 44, b: 54 });
       surf.fillPolygon([
-        [ax + 8, ay + ah], [vx - 10, craterY + 11], [vx - 18, ay + 126], [ax + 34, ay + ah],
+        [ax + 8, ay + ah], [vx - 10, craterY + 10], [vx - 18, ay + 117], [ax + 34, ay + ah],
       ], { r: 230, g: 238, b: 246 }, 0.84);
       surf.fillPolygon([
-        [vx + 11, craterY + 9], [ax + 118, ay + ah], [ax + 95, ay + ah], [vx + 8, ay + 120],
+        [vx + 11, craterY + 8], [ax + 118, ay + ah], [ax + 95, ay + ah], [vx + 8, ay + 112],
       ], { r: 212, g: 222, b: 234 }, 0.72);
 
       surf.fillPolygon([
@@ -1772,38 +1772,39 @@ function drawCardShiveluch(surf: Surface): void {
       surf.fillEllipse(vx, craterY - 1, 5.2, 2.5, { r: 255, g: 230, b: 138 });
 
       const gx = ax + 144;
-      surf.drawSegment(gx, ay + 14, gx, craterY, 1.5, PAL.ivory, 0.94);
-      surf.drawSegment(gx - 5, ay + 14, gx + 4, ay + 14, 1.5, PAL.ivory);
+      surf.drawSegment(gx, ay + 11, gx, craterY, 1.5, PAL.ivory, 0.94);
+      surf.drawSegment(gx - 5, ay + 11, gx + 4, ay + 11, 1.5, PAL.ivory);
       surf.drawSegment(gx - 5, craterY, gx + 4, craterY, 1.5, PAL.ivory);
-      surf.fillRoundedRect(ax + 88, ay + 48, 50, 22, 3, PAL.rust);
-      surf.drawSegment(ax + 138, ay + 59, gx, ay + 59, 1.3, PAL.ivory, 0.92);
-      drawVectorText(surf, '10 KM', ax + 113, ay + 53.5, 11.4, 0.16, PAL.white, { align: 'center', tracking: 0.4 });
+      surf.fillRoundedRect(ax + 88, ay + 43, 50, 22, 3, PAL.rust);
+      surf.drawSegment(ax + 138, ay + 54, gx, ay + 54, 1.3, PAL.ivory, 0.92);
+      drawVectorText(surf, '10 KM', ax + 113, ay + 48.5, 11.4, 0.16, PAL.white, { align: 'center', tracking: 0.4 });
     },
   );
 }
 
 // ============================================================================
-// 9. 4 DEC UTC Timeline & Date-Check Bar (Y = 797..827) + World Map & 6 Briefs (Y = 835..1014)
+// 9. 4 DEC UTC Timeline (Y = 753..781) + World Map & 6 Briefs (Y = 787..954)
+//    + Also Reported 6-Continent Wire Strip (Y = 960..1018)
 // ============================================================================
 
 function drawTimelineDateCheck(surf: Surface): void {
   const x = 20;
-  const y = 797;
+  const y = 753;
   const w = 984;
-  const h = 30;
+  const h = 28;
 
   // Deep navy chronological bar (clean measured spacing, connectors only between items)
   surf.fillRect(x, y, w, h, PAL.navy);
   surf.fillRect(x, y, 5, h, PAL.gold);
 
   // Left title badge
-  drawVectorText(surf, '4 DEC UTC', x + 14, y + 9.5, 11.0, 0.165, PAL.goldBright, { tracking: 0.85 });
+  drawVectorText(surf, '4 DEC UTC', x + 14, y + 8.5, 11.0, 0.165, PAL.goldBright, { tracking: 0.85 });
 
   // Right-aligned explicit Date-Check verification badge
   const bx = x + w - 194;
-  surf.fillRoundedRect(bx, y + 5, 186, 20, 3, { r: 22, g: 98, b: 78 });
-  surf.strokeRect(bx, y + 5, 186, 20, 1, PAL.goldBright, 0.85);
-  drawVectorText(surf, 'DATE CHECK: ALL 12 ON 4 DEC', bx + 93, y + 10.5, 8.5, 0.16, PAL.white, {
+  surf.fillRoundedRect(bx, y + 4, 186, 20, 3, { r: 22, g: 98, b: 78 });
+  surf.strokeRect(bx, y + 4, 186, 20, 1, PAL.goldBright, 0.85);
+  drawVectorText(surf, 'DATE CHECK: ALL 16 ON 4 DEC', bx + 93, y + 9.5, 8.5, 0.16, PAL.white, {
     align: 'center',
     tracking: 0.5,
   });
@@ -1823,7 +1824,7 @@ function drawTimelineDateCheck(surf: Surface): void {
   const zoneStart = x + 108;
   const zoneEnd = bx - 14;
   const gap = (zoneEnd - zoneStart - totalItemsW) / (labels.length - 1);
-  const railY = y + 15;
+  const railY = y + 14;
 
   let curX = zoneStart;
   for (let i = 0; i < labels.length; i++) {
@@ -1831,7 +1832,7 @@ function drawTimelineDateCheck(surf: Surface): void {
     const iw = itemWidths[i]!;
     surf.fillCircle(curX + 3, railY, 3.4, PAL.goldBright);
     surf.fillCircle(curX + 3, railY, 1.4, PAL.navy);
-    drawVectorText(surf, lbl, curX + 10, y + 10.5, lblSize, 0.145, PAL.ivory, { tracking: lblTrack });
+    drawVectorText(surf, lbl, curX + 10, y + 9.5, lblSize, 0.145, PAL.ivory, { tracking: lblTrack });
     if (i + 1 < labels.length) {
       const segStart = curX + iw + 5;
       const segEnd = curX + iw + gap - 5;
@@ -1844,10 +1845,10 @@ function drawTimelineDateCheck(surf: Surface): void {
 }
 
 function drawWorldMapAndBriefs(surf: Surface): void {
-  const y = 835;
-  const totalH = 179;
+  const y = 787;
+  const totalH = 167;
 
-  // ---- LEFT: Editorial World Map with 12 Accurate Story Pins (X = 20..324, W = 304) ----
+  // ---- LEFT: Editorial World Map with 16 Accurate Story Pins (X = 20..324, W = 304) ----
   const mx = 20;
   const mw = 304;
   surf.fillRect(mx + 1.5, y + 2, mw, totalH, { r: 198, g: 190, b: 174 }, 0.4);
@@ -1855,15 +1856,15 @@ function drawWorldMapAndBriefs(surf: Surface): void {
   surf.strokeRect(mx, y, mw, totalH, 1, PAL.rule);
 
   // Map header strip
-  surf.fillRect(mx, y, mw, 21, PAL.navy);
-  surf.fillRect(mx, y, 4, 21, PAL.gold);
-  drawVectorText(surf, 'WORLD MAP • 12 DATED PINS', mx + 12, y + 6, 9.2, 0.16, PAL.goldBright, { tracking: 0.75 });
+  surf.fillRect(mx, y, mw, 20, PAL.navy);
+  surf.fillRect(mx, y, 4, 20, PAL.gold);
+  drawVectorText(surf, 'WORLD MAP • 16 DATED PINS', mx + 12, y + 5.5, 9.2, 0.16, PAL.goldBright, { tracking: 0.75 });
 
-  // Equirectangular projection canvas (Y = y+21 .. y+159, H = 138)
+  // Equirectangular projection canvas (Y = y+20 .. y+148, H = 128)
   const mapX = mx + 1;
-  const mapY = y + 21;
+  const mapY = y + 20;
   const mapW = mw - 2;
-  const mapH = 138;
+  const mapH = 128;
   surf.setClip(mapX, mapY, mapW, mapH);
   surf.fillGradientV(mapX, mapY, mapW, mapH, { r: 204, g: 224, b: 236 }, { r: 184, g: 209, b: 224 });
 
@@ -1911,7 +1912,7 @@ function drawWorldMapAndBriefs(surf: Surface): void {
     [[109, 2], [118, 5], [117, -3], [110, -3]],
     [[131, -2], [141, -3], [150, -9], [142, -8], [133, -4]],
     // Australia + NZ
-    [[114, -22], [130, -12], [142, -12], [153, -27], [148, -38], [136, -35], [115, -34]],
+    [[114, -22], [130, -12], [142, -12], [153, -27], [151.2, -34], [148, -38], [136, -35], [115, -34]],
     [[167, -45], [176, -36], [178, -39], [170, -46]],
   ];
 
@@ -1927,20 +1928,24 @@ function drawWorldMapAndBriefs(surf: Surface): void {
     }
   }
 
-  // 12 Accurate Story Pins (1-6 Crimson Leads, 7-12 Navy/Teal Briefs)
+  // 16 Accurate Story Pins across all 6 inhabited continents (1-6 Crimson Leads, 7-16 Navy/Gold Briefs)
   const mapPins: ReadonlyArray<{ lon: number; lat: number; lead: boolean }> = [
-    { lon: -79, lat: 39, lead: true },   // 1. Washington (Payrolls)
-    { lon: 56, lat: 26, lead: true },    // 2. Strait of Hormuz (F-16)
-    { lon: 30.5, lat: 50.5, lead: true },// 3. Kyiv (Day of Mourning)
-    { lon: 34.4, lat: 31.4, lead: true },// 4. Gaza (ISF 30-60d)
-    { lon: 139, lat: -4, lead: true },   // 5. Papua (62 Dead)
-    { lon: 161, lat: 56.6, lead: true }, // 6. Shiveluch (10 km ash)
-    { lon: 127, lat: 36, lead: false },  // 7. Seoul (Yoon 23 yrs)
-    { lon: 118, lat: 41, lead: false },  // 8. Pyongyang/Beijing (Kim)
-    { lon: -82, lat: 23, lead: false },  // 9. Havana (Leaflets)
-    { lon: -77, lat: 39, lead: false },  // 10. Maryland/DC (Bolton)
-    { lon: -17, lat: 15, lead: false },  // 11. Dakar, Senegal (AFRICA)
-    { lon: 44, lat: 55, lead: false },   // 12. Sarov, Russia (Blast)
+    { lon: -79, lat: 39, lead: true },     // 1. Washington (Payrolls)
+    { lon: 56, lat: 26, lead: true },      // 2. Strait of Hormuz (F-16)
+    { lon: 30.5, lat: 50.5, lead: true },  // 3. Kyiv (Day of Mourning)
+    { lon: 34.4, lat: 31.4, lead: true },  // 4. Gaza (ISF 30-60d)
+    { lon: 139, lat: -4, lead: true },     // 5. Papua (62 Dead)
+    { lon: 161, lat: 56.6, lead: true },   // 6. Shiveluch (10 km ash)
+    { lon: 127, lat: 36, lead: false },    // 7. Seoul (Yoon 23 yrs)
+    { lon: 118, lat: 41, lead: false },    // 8. Pyongyang/Beijing (Kim)
+    { lon: -82, lat: 23, lead: false },    // 9. Havana (Leaflets)
+    { lon: -77, lat: 39, lead: false },    // 10. Maryland/DC (Bolton)
+    { lon: -17, lat: 15, lead: false },    // 11. Dakar, Senegal (AFRICA)
+    { lon: 44, lat: 55, lead: false },     // 12. Sarov, Russia (Blast)
+    { lon: 149, lat: -33, lead: false },   // 13. Sydney/NSW, Australia (OCEANIA — Woolworths)
+    { lon: -57, lat: -34, lead: false },   // 14. Montevideo, Uruguay (S. AMERICA — Mercosur)
+    { lon: 74, lat: 19, lead: false },     // 15. Mumbai, India (S. ASIA — RBI 6.0%)
+    { lon: 114, lat: 22, lead: false },    // 16. Hong Kong (E. ASIA — Abby Choi)
   ];
 
   for (const p of mapPins) {
@@ -1958,20 +1963,20 @@ function drawWorldMapAndBriefs(surf: Surface): void {
 
   surf.clearClip();
 
-  // Map bottom legend bar (Y = y+159..y+179, H = 20)
-  surf.fillRect(mx, y + 159, mw, 20, PAL.navyMid);
-  surf.fillCircle(mx + 14, y + 169, 3.5, PAL.crimsonBright);
-  surf.strokeCircle(mx + 14, y + 169, 3.5, 0.8, PAL.white);
-  drawBitmapText(surf, '1-6 LEADS', mx + 22, y + 165.5, 1.0, PAL.ivory, 'left');
-  surf.fillCircle(mx + 96, y + 169, 3.2, PAL.navy);
-  surf.strokeCircle(mx + 96, y + 169, 3.2, 0.9, PAL.goldBright);
-  drawBitmapText(surf, '7-12 BRIEFS', mx + 104, y + 165.5, 1.0, PAL.goldBright, 'left');
-  drawBitmapText(surf, 'WORLDWIDE', mx + mw - 8, y + 165.5, 1.0, PAL.ivory, 'right', 0.9);
+  // Map bottom legend bar (Y = y+148..y+167, H = 19)
+  surf.fillRect(mx, y + 148, mw, 19, PAL.navyMid);
+  surf.fillCircle(mx + 14, y + 157.5, 3.5, PAL.crimsonBright);
+  surf.strokeCircle(mx + 14, y + 157.5, 3.5, 0.8, PAL.white);
+  drawBitmapText(surf, '1-6 LEADS', mx + 22, y + 154, 1.0, PAL.ivory, 'left');
+  surf.fillCircle(mx + 92, y + 157.5, 3.2, PAL.navy);
+  surf.strokeCircle(mx + 92, y + 157.5, 3.2, 0.9, PAL.goldBright);
+  drawBitmapText(surf, '7-16 BRIEFS', mx + 100, y + 154, 1.0, PAL.goldBright, 'left');
+  drawBitmapText(surf, '6 CONTINENTS', mx + mw - 8, y + 154, 1.0, PAL.ivory, 'right', 0.9);
 
   // ---- RIGHT: 2 Columns x 3 Tall, Crisp Enlarged Brief Cards (X = 334..1004, W = 670) ----
   const bx0 = 334;
   const bw = 330;
-  const bh = 57;
+  const bh = 53;
   const gapX = 10;
   const gapY = 4;
 
@@ -2028,20 +2033,102 @@ function drawWorldMapAndBriefs(surf: Surface): void {
 
     const tx = cx + 12;
     const tw = bw - 18; // 312px
-    drawVectorText(surf, b.tag, tx, cy + 6, 8.8, 0.165, b.accent, {
+    drawVectorText(surf, b.tag, tx, cy + 4.0, 8.8, 0.165, b.accent, {
       tracking: 0.72,
       maxWidth: tw,
       label: `brief-${i}-tag`,
     });
-    drawVectorText(surf, b.title, tx, cy + 18.5, 14.8, 0.162, PAL.ink, {
+    drawVectorText(surf, b.title, tx, cy + 16.0, 14.8, 0.162, PAL.ink, {
       tracking: 0.44,
       maxWidth: tw,
       label: `brief-${i}-title`,
     });
-    drawVectorText(surf, b.line, tx, cy + 38.5, 12.8, 0.144, PAL.inkBody, {
+    drawVectorText(surf, b.line, tx, cy + 35.5, 12.8, 0.144, PAL.inkBody, {
       tracking: 0.38,
       maxWidth: tw,
       label: `brief-${i}-line`,
+    });
+  }
+}
+
+function drawAlsoReportedStrip(surf: Surface): void {
+  const x = 20;
+  const y = 960;
+  const w = 984;
+  const h = 58;
+  const hdrW = 104;
+
+  // Card shell + drop shadow
+  surf.fillRect(x + 1.5, y + 2, w, h, { r: 198, g: 190, b: 174 }, 0.4);
+  surf.fillRect(x, y, w, h, PAL.card);
+  surf.strokeRect(x, y, w, h, 1, PAL.rule);
+
+  // Left navy broadsheet section header
+  surf.fillRect(x, y, hdrW, h, PAL.navy);
+  surf.fillRect(x, y, 4.5, h, PAL.gold);
+  const hx = x + 54;
+  drawVectorText(surf, 'ALSO', hx, y + 10.0, 12.2, 0.165, PAL.goldBright, { align: 'center', tracking: 0.95 });
+  drawVectorText(surf, 'REPORTED', hx, y + 26.0, 10.6, 0.16, PAL.ivory, { align: 'center', tracking: 0.65 });
+  drawVectorText(surf, '4 DEC 2026', hx, y + 42.0, 8.2, 0.155, PAL.goldBright, { align: 'center', tracking: 0.55, alpha: 0.92 });
+
+  // Right 2x2 global wire grid (X = 124..1004, W = 880 -> 2 cols x 440, 2 rows x 29)
+  const gx0 = x + hdrW;
+  const colW = (w - hdrW) / 2; // 440px
+  const rowH = h / 2; // 29px
+  surf.fillRect(gx0 + colW, y + 1, 1, h - 2, PAL.rule);
+  surf.fillRect(gx0 + 1, y + rowH, w - hdrW - 2, 1, PAL.rule);
+
+  const wireItems: ReadonlyArray<{ pill: string; accent: RGB; text: string }> = [
+    {
+      pill: '13 OCEANIA',
+      accent: PAL.teal,
+      text: 'Woolworths hack hits up to 14M Australians',
+    },
+    {
+      pill: '14 S. AMERICA',
+      accent: PAL.amber,
+      text: 'Brazil to break Mercosur joint-trade rule',
+    },
+    {
+      pill: '15 INDIA',
+      accent: PAL.slateBlue,
+      text: 'RBI surprises with 50 bps rate hike to 6.0%',
+    },
+    {
+      pill: '16 HONG KONG',
+      accent: PAL.crimson,
+      text: '3 get life terms in Abby Choi murder case',
+    },
+  ];
+
+  const pillW = 88;
+  for (let i = 0; i < wireItems.length; i++) {
+    const item = wireItems[i]!;
+    const col = i % 2;
+    const row = Math.floor(i / 2);
+    const cx = gx0 + col * colW;
+    const cy = y + row * rowH;
+
+    // Uniform-width colored region pill for crisp vertical broadsheet alignment
+    const pillSize = 8.4;
+    const pillTrack = 0.52;
+    const px = cx + 9;
+    const py = cy + 6;
+    surf.fillRoundedRect(px, py, pillW, 17, 2.5, item.accent);
+    drawVectorText(surf, item.pill, px + pillW / 2, py + 4.3, pillSize, 0.168, PAL.white, {
+      align: 'center',
+      tracking: pillTrack,
+      maxWidth: pillW - 6,
+      label: `also-pill-${i + 13}`,
+    });
+
+    // Bold single-line headline/clause (12.8px — matches brief deck legibility)
+    const tx = px + pillW + 8;
+    const maxTw = cx + colW - 8 - tx;
+    drawVectorText(surf, item.text, tx, cy + 8.1, 12.8, 0.158, PAL.ink, {
+      tracking: 0.35,
+      maxWidth: maxTw,
+      label: `also-${i + 13}`,
     });
   }
 }
@@ -2399,6 +2486,7 @@ function renderFrontPage(): Buffer {
   drawCardShiveluch(surf);
   drawTimelineDateCheck(surf);
   drawWorldMapAndBriefs(surf);
+  drawAlsoReportedStrip(surf);
 
   const rgb = surf.downsampleToRGB();
   return encodeIndexedPng(rgb, OUT_W, OUT_H);
